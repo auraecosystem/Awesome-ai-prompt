@@ -55,7 +55,7 @@ def parse_frontmatter(text: str, path: Path):
 def scalar(value: str):
     if value in ("true", "false"):
         return value == "true"
-    return value.strip('"\\'') 
+    return value.strip().strip('"').strip("'")
 
 def validate_prompt(path: Path):
     raw = path.read_text(encoding="utf-8")
