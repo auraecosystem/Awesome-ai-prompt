@@ -1,0 +1,17 @@
+{
+  "name": "@auraecosystem/awesome-ai-prompts",
+  "version": "1.0.0",
+  "description": "APS-1.0 prompt specification, validated prompt registry, and rendering library for WebLMLM.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./registry": "./src/registry.mjs"
+  },
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test",
+    "check": "npm run validate && npm test"
+  },
+  "engines": { "node": ">=20" }
+}
