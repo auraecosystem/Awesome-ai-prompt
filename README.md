@@ -1,14 +1,14 @@
 # Awesome AI Prompts
 
-A structured, versioned prompt library and registry built around the Aura Prompt Specification (APS-1.0). It is designed to integrate with WebLMLM while keeping LMLM as the inbuilt model and inference runtime.
+A structured, versioned prompt library and registry built around the Aura Prompt Specification (APS-1.0). It is designed to serve as the source library for WebLMLM while keeping LMLM as the inbuilt model and inference runtime.
 
 ## Responsibilities
 
-- Author reusable prompts as Markdown with YAML-style APS frontmatter.
+- Author reusable prompts as Markdown with APS frontmatter.
 - Validate prompt IDs, metadata, variables, and content.
 - Discover and index prompts deterministically.
 - Render templates using explicit variable inputs.
-- Expose a small JavaScript API for WebLMLM and other local consumers.
+- Export a registry snapshot compatible with WebLMLM.
 
 This repository manages prompt artifacts. It does not execute models, call external providers, or grant tool permissions.
 
@@ -19,30 +19,12 @@ Node.js 20 or newer.
 ```bash
 npm test
 npm run validate
+npm run export
 ```
 
 ## Prompt format
 
-Each `.md` file under `prompts/` must begin with frontmatter:
-
-```yaml
----
-id: lmlm.system.default
-name: LMLM Default Assistant
-version: 1.0.0
-description: Core assistant behavior for an inbuilt LMLM runtime.
-category: system
-tags:
-  - lmlm
-  - assistant
-variables:
-  - name: system_context
-    required: false
----
-You are LMLM, an inbuilt multimodal local model...
-```
-
-IDs use lowercase letters, digits, dots, underscores, and hyphens. Variables are rendered with `{{variable_name}}`. Unknown variables are rejected; missing required variables are errors.
+Each `.md` file under `prompts/` begins with APS frontmatter. Metadata includes an ID, semantic version, category, tags, optional providers, and declared template variables. Variables use `{{variable_name}}`.
 
 ## JavaScript API
 
@@ -50,10 +32,10 @@ IDs use lowercase letters, digits, dots, underscores, and hyphens. Variables are
 import { createPromptRegistry } from "@auraecosystem/awesome-ai-prompts";
 
 const registry = await createPromptRegistry();
-const prompts = await registry.list();
-const prompt = await registry.get("lmlm.system.default");
-const rendered = await registry.render("lmlm.system.default", {
-  system_context: "Local inference session"
+const prompts = await registry.list({ provider: "lmlm" });
+const prompt = await registry.get("lmlm-system-architect");
+const rendered = await registry.render("lmlm-system-architect", {
+  objective: "Design a tokenizer runtime"
 });
 ```
 
@@ -61,12 +43,9 @@ Set `APS_PROMPTS_DIR` to use a different prompt directory.
 
 ## WebLMLM integration
 
-WebLMLM can consume this package as its prompt catalog and expose:
-- `GET /v1/prompts`
-- `GET /v1/prompts/:id`
-- `POST /v1/prompts/:id/render`
+WebLMLM consumes a reviewed, versioned registry snapshot exported by `npm run export`. This keeps runtime operation independent of GitHub availability while retaining this repository as the source of truth.
 
-Prompt rendering is separate from model inference. The resulting text can be supplied to the LMLM runtime through WebLMLM's existing response API. Tool execution remains subject to WebLMLM/LMLM runtime policy.
+The snapshot shape is compatible with WebLMLM's `aps/v1` registry and includes prompt metadata, provider compatibility, declared variables, content, source path, and SHA-256 digest.
 
 ## Security boundary
 

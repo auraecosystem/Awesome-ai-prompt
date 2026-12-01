@@ -39,7 +39,7 @@ function parseFrontmatter(source, file) {
     if (!field) throw new Error(`${file}: unsupported frontmatter syntax: ${line}`);
     const [, key, raw] = field;
     if (raw === "") {
-      if (key === "tags" || key === "variables") metadata[key] = [], activeArray = key, activeObject = null;
+      if (["tags", "providers", "variables"].includes(key)) metadata[key] = [], activeArray = key, activeObject = null;
       else metadata[key] = "";
     } else {
       metadata[key] = parseScalar(raw);
@@ -56,6 +56,7 @@ function validate(metadata, content, file) {
   if (!ID.test(metadata.id)) throw new Error(`${file}: invalid prompt id '${metadata.id}'`);
   if (!/^\d+\.\d+\.\d+$/.test(metadata.version)) throw new Error(`${file}: version must be semantic x.y.z`);
   if (!Array.isArray(metadata.tags) || metadata.tags.some(tag => typeof tag !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(tag))) throw new Error(`${file}: tags must be lowercase kebab-case strings`);
+  if (metadata.providers !== undefined && (!Array.isArray(metadata.providers) || metadata.providers.some(provider => typeof provider !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(provider)))) throw new Error(`${file}: providers must be lowercase kebab-case strings`);
   if (!Array.isArray(metadata.variables)) throw new Error(`${file}: variables must be an array`);
   const names = new Set();
   for (const variable of metadata.variables) {
@@ -92,7 +93,7 @@ export async function createPromptRegistry(options = {}) {
       const metadata = validate(parsed.metadata, parsed.content, relative(rootDir, file));
       if (ids.has(metadata.id)) throw new Error(`duplicate prompt id '${metadata.id}'`);
       ids.add(metadata.id);
-      prompts.push({ ...metadata, content: parsed.content, source: relative(rootDir, file).split(sep).join("/") });
+      prompts.push({ ...metadata, providers: metadata.providers ?? ["lmlm"], content: parsed.content, source: relative(rootDir, file).split(sep).join("/") });
     }
     cache = prompts;
     return prompts;
@@ -103,6 +104,7 @@ export async function createPromptRegistry(options = {}) {
       return prompts.filter(prompt =>
         (!filters.category || prompt.category === filters.category) &&
         (!filters.tag || prompt.tags.includes(filters.tag)) &&
+        (!filters.provider || prompt.providers.includes(filters.provider)) &&
         (!filters.query || `${prompt.id} ${prompt.name} ${prompt.description} ${prompt.tags.join(" ")}`.toLowerCase().includes(String(filters.query).toLowerCase()))
       ).map(({ content, ...metadata }) => metadata);
     },
@@ -113,12 +115,15 @@ export async function createPromptRegistry(options = {}) {
     async render(id, values = {}) {
       const prompt = await this.get(id);
       if (!prompt) return null;
+      if (!values || typeof values !== "object" || Array.isArray(values)) throw new TypeError("variables must be an object");
       const declared = new Map(prompt.variables.map(variable => [variable.name, variable]));
       for (const key of Object.keys(values)) if (!declared.has(key)) throw new Error(`unknown prompt variable '${key}'`);
       let output = prompt.content;
       for (const [name, variable] of declared) {
         const value = values[name] ?? variable.default;
-        if ((value === undefined || value === null || value === "") && variable.required) throw new Error(`missing required prompt variable '${name}'`);
+        if (value !== undefined && typeof value !== "string") throw new TypeError(`prompt variable '${name}' must be a string`);
+        if (typeof value === "string" && value.length > 100_000) throw new Error(`prompt variable '${name}' exceeds 100 KB`);
+        if ((value === undefined || value === null || value.trim() === "") && variable.required) throw new Error(`missing required prompt variable '${name}'`);
         output = output.replaceAll(`{{${name}}}`, String(value ?? ""));
       }
       const unresolved = output.match(/\{\{\s*([a-zA-Z0-9_]+)\s*\}\}/);
