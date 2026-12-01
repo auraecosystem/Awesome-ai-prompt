@@ -66,7 +66,7 @@ def validate_prompt(path: Path):
         raise ValueError(f"{path}: missing fields: {', '.join(missing)}")
     if not ID_RE.fullmatch(meta["id"]):
         raise ValueError(f"{path}: invalid id {meta['id']!r}")
-    if not re.fullmatch(r"(0|[1-9]\d*)\\.(0|[1-9]\d*)\\.(0|[1-9]\d*)", meta["version"]):
+    if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", meta["version"]):
         raise ValueError(f"{path}: invalid semantic version")
     if not body:
         raise ValueError(f"{path}: empty prompt body")
