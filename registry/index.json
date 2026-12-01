@@ -4,6 +4,35 @@
   "count": 3,
   "prompts": [
     {
+      "id": "engineering-code-review",
+      "title": "Engineering Code Review",
+      "version": "1.0.0",
+      "description": "Perform a rigorous, evidence-based software code review.",
+      "category": "engineering",
+      "tags": [
+        "code-review",
+        "testing",
+        "security",
+        "engineering"
+      ],
+      "providers": [
+        "lmlm"
+      ],
+      "variables": [
+        {
+          "name": "change",
+          "required": true
+        },
+        {
+          "name": "constraints",
+          "required": false
+        }
+      ],
+      "path": "prompts/engineering/code-review.md",
+      "sha256": "e1d20b25c01a013ce6377ba39e4a49dad7ad58ace1e35f32384e699d957805d1",
+      "body": "Review the supplied change:\n\n{{change}}\n\nAdditional constraints:\n{{constraints}}\n\nPrioritize correctness, security, regressions, maintainability, and test coverage. Cite concrete files, functions, and lines when available. Do not claim tests passed unless they were actually executed. Report findings by severity, followed by minimal actionable fixes."
+    },
+    {
       "id": "lmlm-system-architect",
       "title": "LMLM System Architect",
       "version": "1.0.0",
@@ -53,35 +82,6 @@
       "path": "prompts/web4/trust-protocol-review.md",
       "sha256": "ea8bb001ce3a599f24edaaf3e90d4296196bf348409ed0009ef3f250275e94af",
       "body": "Review this protocol or design:\n\n{{protocol}}\n\nEvaluate:\n- Identity and credential lifecycle.\n- Trust establishment, delegation, revocation, and recovery.\n- Threat model and attack surface.\n- Replay, Sybil, impersonation, and privilege-escalation risks.\n- Privacy, data minimization, and auditability.\n- Interoperability and failure handling.\n\nSeparate demonstrated properties from assumptions. Recommend concrete mitigations and tests."
-    },
-    {
-      "id": "engineering-code-review",
-      "title": "Engineering Code Review",
-      "version": "1.0.0",
-      "description": "Perform a rigorous, evidence-based software code review.",
-      "category": "engineering",
-      "tags": [
-        "code-review",
-        "testing",
-        "security",
-        "engineering"
-      ],
-      "providers": [
-        "lmlm"
-      ],
-      "variables": [
-        {
-          "name": "change",
-          "required": true
-        },
-        {
-          "name": "constraints",
-          "required": false
-        }
-      ],
-      "path": "prompts/engineering/code-review.md",
-      "sha256": "e1d20b25c01a013ce6377ba39e4a49dad7ad58ace1e35f32384e699d957805d1",
-      "body": "Review the supplied change:\n\n{{change}}\n\nAdditional constraints:\n{{constraints}}\n\nPrioritize correctness, security, regressions, maintainability, and test coverage. Cite concrete files, functions, and lines when available. Do not claim tests passed unless they were actually executed. Report findings by severity, followed by minimal actionable fixes."
     }
   ]
 }
