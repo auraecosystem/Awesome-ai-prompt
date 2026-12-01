@@ -12,7 +12,7 @@
     "validate": "node scripts/validate.mjs",
     "export": "node scripts/export-registry.mjs",
     "test": "node --test",
-    "check": "npm run validate && npm test"
+    "check": "npm run validate && npm test && npm run export"
   },
   "engines": { "node": ">=20" }
 }
