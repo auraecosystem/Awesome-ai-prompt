@@ -7,9 +7,15 @@ import json
 import re
 from pathlib import Path
 
+from jsonschema import Draft202012Validator
+
 ROOT = Path(__file__).resolve().parents[1]
 PROMPT_ROOT = ROOT / "prompts"
 REGISTRY = ROOT / "registry" / "index.json"
+SCHEMA_PATH = ROOT / "schemas" / "aps-1.0.schema.json"
+SCHEMA = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+Draft202012Validator.check_schema(SCHEMA)
+VALIDATOR = Draft202012Validator(SCHEMA)
 ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 VAR_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 
@@ -64,6 +70,10 @@ def validate_prompt(path: Path):
     missing = [key for key in required if key not in meta]
     if missing:
         raise ValueError(f"{path}: missing fields: {', '.join(missing)}")
+    errors = sorted(VALIDATOR.iter_errors(meta), key=lambda error: list(map(str, error.absolute_path)))
+    if errors:
+        details = "; ".join("{}: {}".format(".".join(map(str, error.absolute_path)) or "metadata", error.message) for error in errors)
+        raise ValueError("{}: APS schema validation failed: {}".format(path, details))
     if not ID_RE.fullmatch(meta["id"]):
         raise ValueError(f"{path}: invalid id {meta['id']!r}")
     if not re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", meta["version"]):
