@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/auraecosystem/Awesome-ai-prompt/schemas/aps-1.0.schema.json",
+  "title": "Aura Prompt Specification 1.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "version", "description", "category", "tags", "providers", "variables"],
+  "properties": {
+    "id": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"},
+    "title": {"type": "string", "minLength": 1},
+    "version": {"type": "string", "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"},
+    "description": {"type": "string", "minLength": 1},
+    "category": {"type": "string", "pattern": "^[a-z0-9-]+$"},
+    "tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "uniqueItems": true},
+    "providers": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "uniqueItems": true},
+    "variables": {"type": "array", "items": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "properties": {"name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}, "required": {"type": "boolean"}}
+    }}
+  }
+}
