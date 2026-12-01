@@ -58,6 +58,7 @@ IDs must be lowercase kebab-case and unique. Variables use the explicit `{{name}
 Requires Python 3.10+ and the development dependency in `requirements-dev.txt`.
 
 ```bash
+python -m pip install -r requirements-dev.txt
 python scripts/build_registry.py --check
 python scripts/build_registry.py
 python -m unittest discover -s tests -v
