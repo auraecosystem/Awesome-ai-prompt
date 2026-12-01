@@ -55,7 +55,7 @@ IDs must be lowercase kebab-case and unique. Variables use the explicit `{{name}
 
 ## Validate and build
 
-Requires Python 3.10+; no third-party dependencies are required.
+Requires Python 3.10+ and the development dependency in `requirements-dev.txt`.
 
 ```bash
 python scripts/build_registry.py --check
